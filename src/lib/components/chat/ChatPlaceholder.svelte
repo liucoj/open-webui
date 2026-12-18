@@ -1,9 +1,17 @@
 <script lang="ts">
+	import { getAccessToken } from '$lib/stores/session';
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
 	import { marked } from 'marked';
 	import DOMPurify from 'dompurify';
 
-	import { config, user, activity, activityView, refreshActivity } from '$lib/stores';
+	import {
+		ACTIVITY_LIMIT,
+		config,
+		user,
+		activity,
+		activityView,
+		refreshActivity
+	} from '$lib/stores';
 	import { onMount, getContext } from 'svelte';
 
 	import { blur, fade } from 'svelte/transition';
@@ -74,7 +82,7 @@
 
 	onMount(() => {
 		mounted = true;
-		refreshActivity(localStorage.token);
+		refreshActivity(getAccessToken(), ACTIVITY_LIMIT);
 	});
 </script>
 
@@ -97,7 +105,8 @@
 						<Tooltip
 							content={DOMPurify.sanitize(
 								marked.parse(
-									sanitizeResponseContent(selectedModelDescription).replaceAll('\n', '<br>')
+									sanitizeResponseContent(selectedModelDescription).replaceAll('\n', '<br>'),
+									{ async: false }
 								)
 							)}
 							allowHTML={true}
@@ -155,7 +164,8 @@
 						>
 							{@html DOMPurify.sanitize(
 								marked.parse(
-									sanitizeResponseContent(selectedModelDescription).replaceAll('\n', '<br>')
+									sanitizeResponseContent(selectedModelDescription).replaceAll('\n', '<br>'),
+									{ async: false }
 								)
 							)}
 						</div>
